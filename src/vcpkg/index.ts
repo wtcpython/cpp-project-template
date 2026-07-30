@@ -2,6 +2,7 @@ import { Wrapper, ensureRoot } from "./core/wrapper";
 import { addPackage } from "./operations/add";
 import { installPackage } from "./operations/install";
 import { upgradePackage } from "./operations/upgrade";
+import { updateBaseline as updateBaselineOperation } from "./operations/update-baseline";
 import { searchPackage, searchAndSelectPackage } from "./operations/search";
 import { integratePackage } from "./operations/integrate";
 import {
@@ -9,6 +10,7 @@ import {
   AddPackageOptions,
   InstallPackageOptions,
   UpgradePackageOptions,
+  UpdateBaselineOptions,
   SearchPackageOptions,
   IntegratePackageOptions,
 } from "./type";
@@ -42,6 +44,11 @@ class PackageManager {
     return upgradePackage(wrapper, options);
   }
 
+  async updateBaseline(options: UpdateBaselineOptions): Promise<void> {
+    const wrapper = await this.ensureWrapper();
+    return updateBaselineOperation(wrapper, options);
+  }
+
   async search(options: SearchPackageOptions): Promise<Package[]> {
     const wrapper = await this.ensureWrapper();
     return searchPackage(wrapper, options);
@@ -63,6 +70,8 @@ const packageManager = new PackageManager();
 export const add = (options: AddPackageOptions) => packageManager.add(options);
 export const install = (options: InstallPackageOptions) => packageManager.install(options);
 export const upgrade = (options: UpgradePackageOptions) => packageManager.upgrade(options);
+export const updateBaseline = (options: UpdateBaselineOptions) =>
+  packageManager.updateBaseline(options);
 export const search = (options: SearchPackageOptions) => packageManager.search(options);
 export const searchAndSelect = (options: SearchPackageOptions) =>
   packageManager.searchAndSelect(options);
@@ -74,6 +83,7 @@ export type {
   AddPackageOptions,
   InstallPackageOptions,
   UpgradePackageOptions,
+  UpdateBaselineOptions,
   SearchPackageOptions,
   IntegratePackageOptions,
 };

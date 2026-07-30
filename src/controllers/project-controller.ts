@@ -15,7 +15,7 @@ import { createEasyXProject } from "../easyx-project";
 import { createWin32Project } from "../win32-project";
 import { createMesonProject } from "../meson-project";
 import { createManagedProject } from "../pkgmgr/project-creator";
-import { integrate, install, upgrade, searchAndSelect, add } from "../vcpkg";
+import { integrate, install, upgrade, updateBaseline, searchAndSelect, add } from "../vcpkg";
 import * as path from "path";
 import {
   ProjectType,
@@ -65,6 +65,11 @@ export class ProjectController implements Disposable {
       commands.registerCommand("_cpp.project.upgradeDependencies", async (uri?: Uri) => {
         if (uri) {
           await upgrade({ projectDir: path.dirname(uri.fsPath) });
+        }
+      }),
+      commands.registerCommand("_cpp.project.updateBaseline", async (uri?: Uri) => {
+        if (uri) {
+          await updateBaseline({ projectDir: path.dirname(uri.fsPath) });
         }
       }),
       commands.registerCommand("_cpp.project.refreshDependencies", async (uri?: Uri) => {

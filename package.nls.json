@@ -10,6 +10,7 @@
   "contributes.commands.cpp.project.createCSource": "C Source File...",
   "contributes.commands.cpp.project.integrateVcpkgToolchain": "Auto-Integrate vcpkg Toolchain",
   "contributes.commands.cpp.project.upgradeDependencies": "Upgrade All Dependencies",
+  "contributes.commands.cpp.project.updateBaseline": "Update Baseline Version",
   "contributes.commands.cpp.project.refreshDependencies": "Refresh Dependencies",
   "contributes.commands.cpp.project.addDependency": "Add Dependency",
   "contributes.submenus.cppProject.newCppFile": "New C++ Class",

@@ -100,6 +100,10 @@
         "title": "%contributes.commands.cpp.project.upgradeDependencies%"
       },
       {
+        "command": "_cpp.project.updateBaseline",
+        "title": "%contributes.commands.cpp.project.updateBaseline%"
+      },
+      {
         "command": "_cpp.project.refreshDependencies",
         "title": "%contributes.commands.cpp.project.refreshDependencies%"
       },
@@ -144,6 +148,11 @@
           "command": "_cpp.project.addDependency",
           "group": "z_commands@40",
           "when": "resourceFilename == vcpkg.json"
+        },
+        {
+          "command": "_cpp.project.updateBaseline",
+          "group": "z_commands@10",
+          "when": "resourceFilename == vcpkg-configuration.json"
         }
       ],
       "cppProject.newCppFile": [

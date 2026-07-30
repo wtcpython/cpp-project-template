@@ -106,5 +106,7 @@
   "vcpkg.updatingBase": "正在更新基线...",
   "vcpkg.runningUpdateBase": "正在运行 x-update-baseline...",
   "vcpkg.updateBaseFailed": "更新基线失败：{0}。继续安装...",
+  "vcpkg.updateBaseSucceeded": "基线版本更新成功。",
+  "vcpkg.updateBaseOnlyFailed": "更新基线失败：{0}",
   "vcpkg.upgraded": "依赖升级成功。"
 }

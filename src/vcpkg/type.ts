@@ -42,6 +42,10 @@ export interface UpgradePackageOptions {
   projectDir: string;
 }
 
+export interface UpdateBaselineOptions {
+  projectDir: string;
+}
+
 export interface SearchPackageOptions {
   keyword: string;
   projectDir: string;

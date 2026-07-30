@@ -106,5 +106,7 @@
   "vcpkg.updatingBase": "Updating baseline...",
   "vcpkg.runningUpdateBase": "Running x-update-baseline...",
   "vcpkg.updateBaseFailed": "Failed to update baseline: {0}. Continuing with install...",
+  "vcpkg.updateBaseSucceeded": "Baseline updated successfully.",
+  "vcpkg.updateBaseOnlyFailed": "Failed to update baseline: {0}",
   "vcpkg.upgraded": "Dependencies upgraded successfully."
 }

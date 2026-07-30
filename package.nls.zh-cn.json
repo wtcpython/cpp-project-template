@@ -10,6 +10,7 @@
   "contributes.commands.cpp.project.createQt": "Qt...",
   "contributes.commands.cpp.project.integrateVcpkgToolchain": "自动集成 vcpkg Toolchain",
   "contributes.commands.cpp.project.upgradeDependencies": "升级所有依赖",
+  "contributes.commands.cpp.project.updateBaseline": "更新基线版本",
   "contributes.commands.cpp.project.refreshDependencies": "刷新依赖",
   "contributes.commands.cpp.project.addDependency": "添加依赖",
   "contributes.submenus.cppProject.newCppFile": "创建 C++ 类",
