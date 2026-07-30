@@ -1,27 +1,33 @@
-import { ExtensionContext, window, l10n } from "vscode";
+import { ExtensionContext } from "vscode";
 import * as path from "path";
-import { AbstractProject } from "./abstract-project";
+import { AbstractProject, ProjectRenderVars } from "./abstract-project";
 
-class EasyXProject extends AbstractProject {
-  protected async preCheck(): Promise<boolean> {
-    if (process.platform !== "win32") {
-      window.showErrorMessage(l10n.t("easyx.onlyOnWindows"));
-      return false;
-    }
+interface EasyXProjectOptions {
+  mingw: boolean;
+}
 
-    return true;
-  }
-
+class EasyXProject extends AbstractProject<EasyXProjectOptions> {
   protected getProjectTypeLabel(): string {
     return "EasyX";
   }
 
-  protected async getProjectOptions(): Promise<any | undefined> {
-    return {};
+  protected async getProjectOptions(): Promise<EasyXProjectOptions> {
+    return { mingw: process.platform !== "win32" };
   }
 
-  protected getTemplateDir(_options: any): string {
+  protected getTemplateDir(_options: EasyXProjectOptions): string {
     return path.join(this.context.extensionPath, "templates", "easyx");
+  }
+
+  protected async renderTemplates(
+    targetDir: string,
+    vars: ProjectRenderVars<EasyXProjectOptions>,
+  ): Promise<void> {
+    await this.renderExistingTemplates(targetDir, ["CMakeLists.txt"], vars);
+
+    if (vars.mingw) {
+      await this.copyTemplateComponent(targetDir, "cmake/mingw-w64.cmake");
+    }
   }
 }
 

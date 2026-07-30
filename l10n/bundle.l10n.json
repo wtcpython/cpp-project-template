@@ -21,9 +21,6 @@
 
   "conan.init": "Initializing Conan project...",
 
-  "win32.onlyOnWindows": "Win32 projects can only be created on Windows.",
-  "easyx.onlyOnWindows": "EasyX projects can only be created on Windows.",
-
   "cmake.createProject": "Create {0} Project",
   "cmake.selectStandard": "Select the standard version",
   "cmake.createExe": "Create an executable",
@@ -34,6 +31,8 @@
   "cmake.enableModulesYes": "Enable C++ modules (import std)",
   "cmake.enableModulesNo": "Do not enable modules",
   "cmake.enableModulesQuestion": "Enable C++ modules support?",
+  "cmake.testFrameworkNone": "No test framework",
+  "cmake.selectTestFramework": "Select a test framework (optional)",
 
   "new.inputName": "Input the {0} name",
   "new.inputBaseClass": "Input the base class (leave empty for none)",

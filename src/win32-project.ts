@@ -1,39 +1,32 @@
-import { ExtensionContext, window, l10n } from "vscode";
+import { ExtensionContext } from "vscode";
 import * as path from "path";
-import * as fse from "fs-extra";
-import * as Mustache from "mustache";
-import { AbstractProject } from "./abstract-project";
+import { AbstractProject, ProjectRenderVars } from "./abstract-project";
 
-class Win32Project extends AbstractProject {
-  protected async preCheck(): Promise<boolean> {
-    if (process.platform !== "win32") {
-      window.showErrorMessage(l10n.t("win32.onlyOnWindows"));
-      return false;
-    }
-    return true;
-  }
+interface Win32ProjectOptions {
+  mingw: boolean;
+}
 
+class Win32Project extends AbstractProject<Win32ProjectOptions> {
   protected getProjectTypeLabel(): string {
-    return "Win32";
+    return process.platform === "win32" ? "Win32" : "MinGW";
   }
 
-  protected async getProjectOptions(): Promise<any | undefined> {
-    return {};
+  protected async getProjectOptions(): Promise<Win32ProjectOptions> {
+    return { mingw: process.platform !== "win32" };
   }
 
-  protected getTemplateDir(options: any): string {
+  protected getTemplateDir(_options: Win32ProjectOptions): string {
     return path.join(this.context.extensionPath, "templates", "win32");
   }
 
-  protected async renderTemplates(targetDir: string, vars: any): Promise<void> {
-    await super.renderTemplates(targetDir, vars);
+  protected async renderTemplates(
+    targetDir: string,
+    vars: ProjectRenderVars<Win32ProjectOptions>,
+  ): Promise<void> {
+    await this.renderExistingTemplates(targetDir, ["CMakeLists.txt", "src/main.cpp"], vars);
 
-    // Render main.cpp
-    const mainFile = path.join(targetDir, "src", "main.cpp");
-    if (await fse.pathExists(mainFile)) {
-      let mainContent = await fse.readFile(mainFile, "utf-8");
-      mainContent = Mustache.render(mainContent, vars);
-      await fse.writeFile(mainFile, mainContent, "utf-8");
+    if (vars.mingw) {
+      await this.copyTemplateComponent(targetDir, "cmake/mingw-w64.cmake");
     }
   }
 }

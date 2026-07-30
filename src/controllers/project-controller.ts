@@ -106,40 +106,31 @@ export class ProjectController implements Disposable {
   }
 
   private async createProject() {
-    const items: ProjectTypeQuickPick[] = projectTypes
-      .filter((type) => {
-        if (
-          type.metadata.type === TemplateType.Win32 ||
-          type.metadata.type === TemplateType.EasyX
-        ) {
-          return process.platform === "win32";
-        }
-        return true;
-      })
-      .map((type: ProjectType) => {
-        let detail = type.detail;
-        if (
-          type.metadata.type === TemplateType.CMake ||
-          type.metadata.type === TemplateType.Makefile ||
-          type.metadata.type === TemplateType.Win32 ||
-          type.metadata.type === TemplateType.EasyX ||
-          type.metadata.type === TemplateType.SDL ||
-          type.metadata.type === TemplateType.SDL3 ||
-          type.metadata.type === TemplateType.OpenGL ||
-          type.metadata.type === TemplateType.Meson
-        ) {
-          detail = l10n.t("controller.detail", type.metadata.type);
-        }
+    const items: ProjectTypeQuickPick[] = projectTypes.map((type: ProjectType) => {
+      let detail = type.detail;
+      if (
+        type.metadata.type === TemplateType.CMake ||
+        type.metadata.type === TemplateType.Makefile ||
+        type.metadata.type === TemplateType.Win32 ||
+        type.metadata.type === TemplateType.MinGW ||
+        type.metadata.type === TemplateType.EasyX ||
+        type.metadata.type === TemplateType.SDL ||
+        type.metadata.type === TemplateType.SDL3 ||
+        type.metadata.type === TemplateType.OpenGL ||
+        type.metadata.type === TemplateType.Meson
+      ) {
+        detail = l10n.t("controller.detail", type.metadata.type);
+      }
 
-        return {
-          label: type.displayName,
-          description: type.description,
-          detail: type.metadata.extensionName
-            ? l10n.t("controller.providedBy", type.metadata.extensionName)
-            : detail,
-          metadata: type.metadata,
-        };
-      });
+      return {
+        label: type.displayName,
+        description: type.description,
+        detail: type.metadata.extensionName
+          ? l10n.t("controller.providedBy", type.metadata.extensionName)
+          : detail,
+        metadata: type.metadata,
+      };
+    });
 
     const choice = await window.showQuickPick(items, {
       ignoreFocusOut: true,
@@ -158,7 +149,10 @@ export class ProjectController implements Disposable {
       await createCMakeProject(this.context);
     } else if (choice.metadata.type === TemplateType.Makefile) {
       await createMakefileProject(this.context);
-    } else if (choice.metadata.type === TemplateType.Win32) {
+    } else if (
+      choice.metadata.type === TemplateType.Win32 ||
+      choice.metadata.type === TemplateType.MinGW
+    ) {
       await createWin32Project(this.context);
     } else if (choice.metadata.type === TemplateType.EasyX) {
       await createEasyXProject(this.context);
@@ -256,10 +250,13 @@ const projectTypes: ProjectType[] = [
     },
   },
   {
-    displayName: "Win32 Project",
-    detail: "Create a Win32 GUI project",
+    displayName: process.platform === "win32" ? "Win32 Project" : "MinGW Project",
+    detail:
+      process.platform === "win32"
+        ? "Create a Win32 GUI project"
+        : "Create a Win32 GUI project with MinGW-w64",
     metadata: {
-      type: TemplateType.Win32,
+      type: process.platform === "win32" ? TemplateType.Win32 : TemplateType.MinGW,
       extensionId: "",
       extensionName: "",
     },

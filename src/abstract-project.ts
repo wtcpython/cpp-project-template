@@ -3,20 +3,34 @@ import * as fse from "fs-extra";
 import * as path from "path";
 import * as Mustache from "mustache";
 import { Utility } from "./utility";
+import { BuildTool, getAvailableLanguages, ProjectLanguage } from "./project-config";
+
+export type { BuildTool, ProjectLanguage } from "./project-config";
+export type ProjectTarget = "exe" | "lib";
 
 export interface ProjectLanguageItem {
   label: string;
-  value: string;
-  versions: string[];
+  value: ProjectLanguage;
+  versions: number[];
+  extension: string;
 }
 
-export interface StandardProjectOptions {
-  langType: string;
-  targetType: "exe" | "lib";
-  [key: string]: any;
+export interface StandardProjectOptions<TBuildTool extends BuildTool = BuildTool> {
+  langType: ProjectLanguage;
+  targetType: ProjectTarget;
+  standardVersion: number;
+  buildTool: TBuildTool;
+  isLibrary: boolean;
+  sourceExtension: string;
+  sourceFileName: string;
+  sourceFile: string;
 }
 
-export abstract class AbstractProject {
+export type ProjectRenderVars<TOptions extends object> = TOptions & {
+  projectName: string;
+};
+
+export abstract class AbstractProject<TOptions extends object> {
   constructor(protected context: ExtensionContext) {}
 
   public async create(): Promise<void> {
@@ -62,11 +76,13 @@ export abstract class AbstractProject {
 
     const templateDir = this.getTemplateDir(options);
     const targetDir = path.join(basePath, projectName);
-    const renderVars = { projectName, ...options };
+    const renderVars: ProjectRenderVars<TOptions> = { ...options, projectName };
 
     try {
       await fse.ensureDir(targetDir);
-      await fse.copy(templateDir, targetDir);
+      if (templateDir) {
+        await fse.copy(templateDir, targetDir);
+      }
 
       await this.renderTemplates(targetDir, renderVars);
 
@@ -77,8 +93,10 @@ export abstract class AbstractProject {
       if (open === l10n.t("project.open")) {
         commands.executeCommand("vscode.openFolder", Uri.file(targetDir), true);
       }
-    } catch (error: any) {
-      window.showErrorMessage(error.message || l10n.t("project.createFailed", error));
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : l10n.t("project.createFailed", String(error));
+      window.showErrorMessage(message);
     }
   }
 
@@ -87,33 +105,31 @@ export abstract class AbstractProject {
   }
 
   protected abstract getProjectTypeLabel(): string;
-  protected abstract getProjectOptions(): Promise<any | undefined>;
-  protected abstract getTemplateDir(options: any): string;
+  protected abstract getProjectOptions(): Promise<TOptions | undefined>;
 
-  protected createLanguageItems(extraItems: ProjectLanguageItem[] = []): ProjectLanguageItem[] {
-    return [
-      {
-        label: "C++",
-        value: "cpp",
-        versions: ["11", "14", "17", "20", "23", "26"],
-      },
-      {
-        label: "C",
-        value: "c",
-        versions: ["90", "99", "11", "23"],
-      },
-      ...extraItems,
-    ];
+  protected getTemplateDir(_options: TOptions): string | undefined {
+    return undefined;
   }
 
-  protected async promptStandardProjectOptions(
+  protected createLanguageItems(buildTool: BuildTool): ProjectLanguageItem[] {
+    return getAvailableLanguages(buildTool).map(([value, language]) => ({
+      label: language.label,
+      value,
+      versions: language.versions,
+      extension: language.extension,
+    }));
+  }
+
+  protected async promptStandardProjectOptions<TBuildTool extends BuildTool>(
     items: ProjectLanguageItem[],
-  ): Promise<StandardProjectOptions | undefined> {
+    buildTool: TBuildTool,
+  ): Promise<StandardProjectOptions<TBuildTool> | undefined> {
     const langType = await window.showQuickPick(
       items.map((item) => ({
         label: item.label,
         value: item.value,
         versions: item.versions,
+        extension: item.extension,
         description: l10n.t("project.createProject", item.label),
       })),
       {
@@ -124,50 +140,62 @@ export abstract class AbstractProject {
       return undefined;
     }
 
-    const options: StandardProjectOptions = {
-      langType: langType.value,
-      targetType: "exe",
-    };
-
-    const version = await window.showQuickPick(langType.versions, {
-      placeHolder: l10n.t("project.selectStandard"),
-      ignoreFocusOut: true,
-    });
+    const version = await window.showQuickPick(
+      langType.versions.map((value) => ({
+        label: value.toString(),
+        value,
+      })),
+      {
+        placeHolder: l10n.t("project.selectStandard"),
+        ignoreFocusOut: true,
+      },
+    );
     if (!version) {
       return undefined;
     }
-    options[`${langType.value}Version`] = version;
 
-    const targetType = await window.showQuickPick(
-      [
-        {
-          label: l10n.t("project.executable"),
-          value: "exe",
-          description: l10n.t("project.createExe"),
-        },
-        {
-          label: l10n.t("project.library"),
-          value: "lib",
-          description: l10n.t("project.createLib"),
-        },
-      ],
+    const targetItems: Array<{
+      label: string;
+      value: ProjectTarget;
+      description: string;
+    }> = [
       {
-        ignoreFocusOut: true,
-        placeHolder: l10n.t("project.selectTarget"),
+        label: l10n.t("project.executable"),
+        value: "exe",
+        description: l10n.t("project.createExe"),
       },
-    );
+      {
+        label: l10n.t("project.library"),
+        value: "lib",
+        description: l10n.t("project.createLib"),
+      },
+    ];
+    const targetType = await window.showQuickPick(targetItems, {
+      ignoreFocusOut: true,
+      placeHolder: l10n.t("project.selectTarget"),
+    });
     if (!targetType) {
       return undefined;
     }
 
-    options.targetType = targetType.value as "exe" | "lib";
-    return options;
+    const isLibrary = targetType.value === "lib";
+    const sourceFileName = `${isLibrary ? "lib" : "main"}${langType.extension}`;
+    return {
+      langType: langType.value,
+      targetType: targetType.value,
+      standardVersion: version.value,
+      buildTool,
+      isLibrary,
+      sourceExtension: langType.extension,
+      sourceFileName,
+      sourceFile: `src/${sourceFileName}`,
+    };
   }
 
   protected async renderExistingTemplates(
     targetDir: string,
     relativePaths: string[],
-    vars: any,
+    vars: object,
   ): Promise<void> {
     for (const relativePath of relativePaths) {
       const fullPath = path.join(targetDir, ...relativePath.split("/"));
@@ -179,7 +207,68 @@ export abstract class AbstractProject {
     }
   }
 
-  protected async renderTemplates(targetDir: string, vars: any): Promise<void> {
+  protected async copyTemplateComponent(
+    targetDir: string,
+    relativePath: string,
+    targetRelativePath: string = relativePath,
+  ): Promise<void> {
+    const sourcePath = path.join(
+      this.context.extensionPath,
+      "templates",
+      "components",
+      ...relativePath.split("/"),
+    );
+    const targetPath = path.join(targetDir, ...targetRelativePath.split("/"));
+
+    await fse.ensureDir(path.dirname(targetPath));
+    await fse.copy(sourcePath, targetPath);
+  }
+
+  protected async composeTemplateFile(
+    targetDir: string,
+    relativePaths: string[],
+    targetRelativePath: string,
+    vars: object,
+  ): Promise<void> {
+    const targetPath = path.join(targetDir, ...targetRelativePath.split("/"));
+    const components = await Promise.all(
+      relativePaths.map(async (relativePath) => {
+        const sourcePath = path.join(
+          this.context.extensionPath,
+          "templates",
+          "components",
+          ...relativePath.split("/"),
+        );
+        const content = await fse.readFile(sourcePath, "utf-8");
+        return Mustache.render(content, vars).trim();
+      }),
+    );
+
+    await fse.ensureDir(path.dirname(targetPath));
+    await fse.writeFile(targetPath, `${components.join("\n\n")}\n`, "utf-8");
+  }
+
+  protected async composeSourceTemplate<TBuildTool extends BuildTool>(
+    targetDir: string,
+    vars: ProjectRenderVars<StandardProjectOptions<TBuildTool>>,
+    component: { group: string; extension: string } = {
+      group: vars.langType,
+      extension: vars.sourceExtension,
+    },
+  ): Promise<void> {
+    const componentFile = `${vars.isLibrary ? "lib" : "main"}${component.extension}`;
+    await this.composeTemplateFile(
+      targetDir,
+      [`source/${component.group}/${componentFile}`],
+      vars.sourceFile,
+      vars,
+    );
+  }
+
+  protected async renderTemplates(
+    targetDir: string,
+    vars: ProjectRenderVars<TOptions>,
+  ): Promise<void> {
     // Default implementation renders CMakeLists.txt if it exists
     await this.renderExistingTemplates(targetDir, ["CMakeLists.txt"], vars);
   }

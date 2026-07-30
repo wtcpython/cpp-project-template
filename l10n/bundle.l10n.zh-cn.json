@@ -21,9 +21,6 @@
 
   "conan.init": "正在初始化 Conan 项目...",
 
-  "win32.onlyOnWindows": "Win32 项目只能在 Windows 上创建。",
-  "easyx.onlyOnWindows": "EasyX 项目只能在 Windows 上创建。",
-
   "cmake.createProject": "创建 {0} 项目",
   "cmake.selectStandard": "选择标准版本",
   "cmake.createExe": "创建可执行程序",
@@ -34,6 +31,8 @@
   "cmake.enableModulesYes": "启用 C++ 模块（import std）",
   "cmake.enableModulesNo": "不启用模块",
   "cmake.enableModulesQuestion": "是否启用 C++ 模块支持？",
+  "cmake.testFrameworkNone": "不使用测试框架",
+  "cmake.selectTestFramework": "选择测试框架（可选）",
 
   "new.inputName": "输入 {0} 名称",
   "new.inputBaseClass": "输入继承的基类（留空则无）",

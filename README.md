@@ -8,13 +8,14 @@ A lightweight extension to provide additional C++ project features. It works wit
 
 ### Create C++ Projects
 
-You can create CMake, Makefile, Win32 (Windows only), SDL, Meson, and Qt (requires [Qt Core](https://marketplace.visualstudio.com/items?itemName=TheQtCompany.qt-core)) projects.
+You can create CMake, Makefile, Win32, EasyX, SDL, Meson, and Qt (requires [Qt Core](https://marketplace.visualstudio.com/items?itemName=TheQtCompany.qt-core)) projects. On non-Windows hosts, Win32 and EasyX projects use MinGW-w64 cross-compilation.
 
 ![create project](https://raw.githubusercontent.com/wtcpython/cpp-project-template/main/images/create-project.png)
 
 ### Create CMake Projects
 
 You can create C, C++, CUDA, and macOS-only Objective-C / Objective-C++ projects in `CMake Project`.
+For regular C++ projects, you can optionally add GoogleTest, Catch2, or doctest support with a separate test target and automatic CTest discovery. Available frameworks are filtered according to the selected C++ standard.
 
 ![create cmake project](https://raw.githubusercontent.com/wtcpython/cpp-project-template/main/images/create-cmake-project.png)
 
@@ -63,3 +64,4 @@ This extension will show a list of the current available vcpkg ports, you can se
 - VS Code (version 1.92.0+)
 - [C/C++](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools)
 - [CMake Tools](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cmake-tools)
+- MinGW-w64 on `PATH` when creating EasyX projects, or Win32 projects from a non-Windows host

@@ -1,31 +1,41 @@
 import { ExtensionContext } from "vscode";
-import * as path from "path";
-import { AbstractProject } from "./abstract-project";
+import { AbstractProject, ProjectRenderVars, StandardProjectOptions } from "./abstract-project";
+import { formatLanguageStandard, getMesonConfig, MesonLanguageConfig } from "./project-config";
 
-class MesonProject extends AbstractProject {
+interface MesonProjectOptions extends StandardProjectOptions<"Meson">, MesonLanguageConfig {
+  mesonStandard: string;
+  mesonTarget: "executable" | "library";
+}
+
+class MesonProject extends AbstractProject<MesonProjectOptions> {
   protected getProjectTypeLabel(): string {
     return "Meson";
   }
 
-  protected async getProjectOptions(): Promise<any | undefined> {
-    return this.promptStandardProjectOptions(this.createLanguageItems());
+  protected async getProjectOptions(): Promise<MesonProjectOptions | undefined> {
+    const options = await this.promptStandardProjectOptions(
+      this.createLanguageItems("Meson"),
+      "Meson",
+    );
+    if (!options) {
+      return undefined;
+    }
+
+    return {
+      ...options,
+      ...getMesonConfig(options.langType),
+      mesonStandard: formatLanguageStandard(options.langType, options.standardVersion),
+      mesonTarget: options.isLibrary ? "library" : "executable",
+    };
   }
 
-  protected getTemplateDir(options: any): string {
-    return path.join(
-      this.context.extensionPath,
-      "templates",
-      "meson",
-      `${options.langType}-${options.targetType}`,
-    );
-  }
-
-  protected async renderTemplates(targetDir: string, vars: any): Promise<void> {
-    await this.renderExistingTemplates(
-      targetDir,
-      ["meson.build", "src/meson.build", "src/main.cpp", "src/main.c", "src/lib.cpp", "src/lib.c"],
-      vars,
-    );
+  protected async renderTemplates(
+    targetDir: string,
+    vars: ProjectRenderVars<MesonProjectOptions>,
+  ): Promise<void> {
+    await this.composeTemplateFile(targetDir, ["meson/project.meson"], "meson.build", vars);
+    await this.composeTemplateFile(targetDir, ["meson/target.meson"], "src/meson.build", vars);
+    await this.composeSourceTemplate(targetDir, vars);
   }
 }
 

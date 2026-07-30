@@ -1,0 +1,1 @@
+{{mesonTarget}}('{{projectName}}', '{{{sourceFileName}}}', install: true)

@@ -1,0 +1,122 @@
+{
+  "buildTools": {
+    "CMake": "cmake",
+    "Makefile": "makefile",
+    "Meson": "meson"
+  },
+  "languages": {
+    "cpp": {
+      "label": "C++",
+      "versions": [11, 14, 17, 20, 23, 26],
+      "extension": ".cpp",
+      "platforms": ["all"],
+      "standardPrefix": "c++",
+      "sourceComponent": {
+        "group": "cpp",
+        "extension": ".cpp"
+      },
+      "cmake": {
+        "languages": "CXX",
+        "standards": ["CXX"],
+        "group": "project",
+        "modules": {
+          "minimumStandard": 23,
+          "targets": ["exe"]
+        },
+        "testFrameworks": true
+      },
+      "makefile": {
+        "compilerVariable": "CXX",
+        "compiler": "g++",
+        "flagsVariable": "CXXFLAGS"
+      },
+      "meson": {
+        "language": "cpp",
+        "standardOption": "cpp_std"
+      }
+    },
+    "c": {
+      "label": "C",
+      "versions": [90, 99, 11, 23],
+      "extension": ".c",
+      "platforms": ["all"],
+      "standardPrefix": "c",
+      "sourceComponent": {
+        "group": "c",
+        "extension": ".c"
+      },
+      "cmake": {
+        "languages": "C",
+        "standards": ["C"],
+        "group": "project"
+      },
+      "makefile": {
+        "compilerVariable": "CC",
+        "compiler": "gcc",
+        "flagsVariable": "CFLAGS"
+      },
+      "meson": {
+        "language": "c",
+        "standardOption": "c_std"
+      }
+    },
+    "cuda": {
+      "label": "CUDA",
+      "versions": [14, 17, 20],
+      "extension": ".cu",
+      "platforms": ["win32", "linux"],
+      "standardPrefix": "c++",
+      "cmake": {
+        "languages": "CUDA CXX",
+        "standards": ["CUDA"],
+        "group": "project"
+      }
+    },
+    "objc": {
+      "label": "Objective-C",
+      "versions": [99, 11, 17, 23],
+      "extension": ".m",
+      "platforms": ["darwin"],
+      "standardPrefix": "c",
+      "sourceComponent": {
+        "group": "apple",
+        "extension": ".m"
+      },
+      "cmake": {
+        "languages": "OBJC",
+        "standards": ["OBJC"],
+        "group": "apple"
+      }
+    },
+    "objcxx": {
+      "label": "Objective-C++",
+      "versions": [11, 14, 17, 20, 23, 26],
+      "extension": ".mm",
+      "platforms": ["darwin"],
+      "standardPrefix": "c++",
+      "sourceComponent": {
+        "group": "apple",
+        "extension": ".m"
+      },
+      "cmake": {
+        "languages": "CXX OBJCXX",
+        "standards": ["CXX", "OBJCXX"],
+        "group": "apple"
+      }
+    }
+  },
+  "testFrameworks": {
+    "googletest": {
+      "label": "GoogleTest",
+      "minimumStandard": 17
+    },
+    "catch2": {
+      "label": "Catch2",
+      "minimumStandard": 14
+    },
+    "doctest": {
+      "label": "doctest",
+      "minimumStandard": 11
+    }
+  }
+}
