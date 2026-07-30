@@ -60,6 +60,6 @@ This extension will show a list of the current available vcpkg ports, you can se
 
 ## Requirements
 
-- VS Code (version 1.75.0+)
+- VS Code (version 1.92.0+)
 - [C/C++](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools)
 - [CMake Tools](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cmake-tools)

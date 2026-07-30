@@ -7,7 +7,7 @@
   "icon": "icon.png",
   "readme": "README.md",
   "engines": {
-    "vscode": "^1.75.0"
+    "vscode": "^1.92.0"
   },
   "bugs": {
     "url": "https://github.com/wtcpython/cpp-project-template/issues"
@@ -225,23 +225,23 @@
     "*.{js,mjs,json,md,yml,yaml}": "prettier --write"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.0.1",
-    "@commitlint/config-conventional": "^21.0.1",
+    "@commitlint/cli": "^21.2.1",
+    "@commitlint/config-conventional": "^21.2.0",
     "@types/fs-extra": "^11.0.4",
     "@types/mustache": "^4.2.6",
     "@types/node": "22.x",
     "@types/semver": "^7.7.1",
-    "@types/vscode": "1.75.0",
-    "eslint": "^10.3.0",
+    "@types/vscode": "1.92.0",
+    "eslint": "^10.8.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.0.4",
-    "prettier": "^3.8.3",
+    "lint-staged": "^17.2.0",
+    "prettier": "^3.9.6",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.59.3"
+    "typescript-eslint": "^8.65.0"
   },
   "dependencies": {
-    "fs-extra": "^11.3.5",
+    "fs-extra": "^11.4.0",
     "mustache": "^4.2.0",
-    "semver": "^7.8.0"
+    "semver": "^7.8.5"
   }
 }
