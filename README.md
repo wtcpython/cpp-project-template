@@ -19,7 +19,7 @@ For regular C++ projects, you can optionally add GoogleTest, Catch2, or doctest 
 
 ![create cmake project](https://raw.githubusercontent.com/wtcpython/cpp-project-template/main/images/create-cmake-project.png)
 
-For C++23 and later, you may choose to enable the modern module feature, which uses `import std;` in place of `#include <iostream>`.
+For C++23 and later, you may choose to enable the modern module feature, which uses `import std;` in place of `#include <iostream>`. At this stage, `import std` remains experimental and has complex toolchain constraints; see the [tested compatibility matrix](templates/cmake/cpp-module-exe/README.md).
 
 ### Flexible choice of C/C++ language standards
 
