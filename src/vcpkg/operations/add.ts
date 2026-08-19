@@ -1,4 +1,4 @@
-import { window, ProgressLocation, QuickPickItem, l10n } from "vscode";
+import { window, ProgressLocation, l10n } from "vscode";
 import * as fse from "fs-extra";
 import * as path from "path";
 import * as Logger from "../../logger";

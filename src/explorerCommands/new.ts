@@ -1,7 +1,7 @@
 import * as fse from "fs-extra";
 import * as path from "path";
 import * as mustache from "mustache";
-import { extensions, Uri, window, workspace, WorkspaceEdit, Position, l10n } from "vscode";
+import { extensions, Uri, window, workspace, l10n } from "vscode";
 import { checkCppQualifiedName } from "./utility";
 
 export class CppType {

@@ -1,0 +1,13 @@
+pre-commit:
+  commands:
+    oxlint:
+      glob: "src/**/*.ts"
+      run: npx --no-install oxlint --fix {staged_files}
+    oxfmt:
+      glob: "{src/**/*.ts,**/*.{js,mjs,json,md,yml,yaml}}"
+      run: npx --no-install oxfmt --write {staged_files}
+
+commit-msg:
+  commands:
+    commitlint:
+      run: npx --no-install commitlint --edit {1}

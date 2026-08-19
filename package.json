@@ -220,18 +220,11 @@
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "lint": "eslint src",
-    "lint:fix": "eslint src --fix",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "prepare": "husky"
-  },
-  "lint-staged": {
-    "src/**/*.ts": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "*.{js,mjs,json,md,yml,yaml}": "prettier --write"
+    "lint": "oxlint src",
+    "lint:fix": "oxlint --fix src",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.1",
@@ -241,12 +234,10 @@
     "@types/node": "22.x",
     "@types/semver": "^7.7.1",
     "@types/vscode": "1.92.0",
-    "eslint": "^10.8.0",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.2.0",
-    "prettier": "^3.9.6",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.65.0"
+    "lefthook": "^2.1.10",
+    "oxfmt": "^0.64.0",
+    "oxlint": "^1.79.0",
+    "typescript": "^6.0.3"
   },
   "dependencies": {
     "fs-extra": "^11.4.0",

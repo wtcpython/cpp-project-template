@@ -5,7 +5,7 @@ import * as Mustache from "mustache";
 import { Utility } from "../utility";
 import { TemplateType } from "../project-type";
 import * as Logger from "../logger";
-import { configs, ProjectConfig } from "./type";
+import { configs } from "./type";
 import { Wrapper, ensureRoot } from "./core/wrapper";
 
 export async function createProject(context: ExtensionContext, type: TemplateType): Promise<void> {

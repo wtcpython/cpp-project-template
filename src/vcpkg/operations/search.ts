@@ -1,4 +1,4 @@
-import { window, QuickPick, QuickPickItem, QuickPickOptions, l10n } from "vscode";
+import { window, QuickPickItem, l10n } from "vscode";
 import * as Logger from "../../logger";
 import { Wrapper } from "../core/wrapper";
 import { Package, SearchPackageOptions } from "../type";

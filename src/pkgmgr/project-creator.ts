@@ -6,7 +6,6 @@ import { Utility } from "../utility";
 import { TemplateType } from "../project-type";
 import * as Logger from "../logger";
 import { PackageManagerFactory } from "./manager-factory";
-import { IPackageManager } from "./interface";
 import { configs as vcpkgConfigs } from "../vcpkg/type";
 import { configs as conanConfigs } from "../conan/type";
 

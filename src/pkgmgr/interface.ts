@@ -1,4 +1,4 @@
-import { Progress, ExtensionContext } from "vscode";
+import { Progress } from "vscode";
 
 export interface PackageManagerOptions {
   name: string;
