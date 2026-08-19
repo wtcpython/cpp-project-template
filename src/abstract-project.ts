@@ -1,5 +1,6 @@
 import { window, commands, Uri, ExtensionContext, l10n } from "vscode";
-import * as fse from "fs-extra";
+import * as fs from "fs/promises";
+import { existsSync } from "fs";
 import * as path from "path";
 import * as Mustache from "mustache";
 import { Utility } from "./utility";
@@ -58,7 +59,7 @@ export abstract class AbstractProject<TOptions extends object> {
         if (name && !name.match(/^[^*~\\/]+$/)) {
           return l10n.t("project.invalidName");
         }
-        if (name && (await fse.pathExists(path.join(basePath, name)))) {
+        if (name && existsSync(path.join(basePath, name))) {
           return l10n.t("project.nameExists");
         }
         return "";
@@ -79,9 +80,9 @@ export abstract class AbstractProject<TOptions extends object> {
     const renderVars: ProjectRenderVars<TOptions> = { ...options, projectName };
 
     try {
-      await fse.ensureDir(targetDir);
+      await fs.mkdir(targetDir, { recursive: true });
       if (templateDir) {
-        await fse.copy(templateDir, targetDir);
+        await fs.cp(templateDir, targetDir, { recursive: true, force: true });
       }
 
       await this.renderTemplates(targetDir, renderVars);
@@ -199,10 +200,10 @@ export abstract class AbstractProject<TOptions extends object> {
   ): Promise<void> {
     for (const relativePath of relativePaths) {
       const fullPath = path.join(targetDir, ...relativePath.split("/"));
-      if (await fse.pathExists(fullPath)) {
-        let content = await fse.readFile(fullPath, "utf-8");
+      if (existsSync(fullPath)) {
+        let content = await fs.readFile(fullPath, "utf-8");
         content = Mustache.render(content, vars);
-        await fse.writeFile(fullPath, content, "utf-8");
+        await fs.writeFile(fullPath, content, "utf-8");
       }
     }
   }
@@ -220,8 +221,8 @@ export abstract class AbstractProject<TOptions extends object> {
     );
     const targetPath = path.join(targetDir, ...targetRelativePath.split("/"));
 
-    await fse.ensureDir(path.dirname(targetPath));
-    await fse.copy(sourcePath, targetPath);
+    await fs.mkdir(path.dirname(targetPath), { recursive: true });
+    await fs.cp(sourcePath, targetPath, { force: true });
   }
 
   protected async composeTemplateFile(
@@ -239,13 +240,13 @@ export abstract class AbstractProject<TOptions extends object> {
           "components",
           ...relativePath.split("/"),
         );
-        const content = await fse.readFile(sourcePath, "utf-8");
+        const content = await fs.readFile(sourcePath, "utf-8");
         return Mustache.render(content, vars).trim();
       }),
     );
 
-    await fse.ensureDir(path.dirname(targetPath));
-    await fse.writeFile(targetPath, `${components.join("\n\n")}\n`, "utf-8");
+    await fs.mkdir(path.dirname(targetPath), { recursive: true });
+    await fs.writeFile(targetPath, `${components.join("\n\n")}\n`, "utf-8");
   }
 
   protected async composeSourceTemplate<TBuildTool extends BuildTool>(

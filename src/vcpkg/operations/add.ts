@@ -1,5 +1,6 @@
 import { window, ProgressLocation, l10n } from "vscode";
-import * as fse from "fs-extra";
+import * as fs from "fs/promises";
+import { existsSync } from "fs";
 import * as path from "path";
 import * as Logger from "../../logger";
 import { Wrapper } from "../core/wrapper";
@@ -35,15 +36,15 @@ export async function addPackage(wrapper: Wrapper, options: AddPackageOptions): 
 
 async function getUsageInfo(projectDir: string, pkg: string): Promise<string | undefined> {
   const installedDir = path.join(projectDir, "vcpkg_installed");
-  if (!(await fse.pathExists(installedDir))) {
+  if (!existsSync(installedDir)) {
     return undefined;
   }
 
-  const entries = await fse.readdir(installedDir, { withFileTypes: true });
+  const entries = await fs.readdir(installedDir, { withFileTypes: true });
   for (const dir of entries.filter((e) => e.isDirectory())) {
     const usagePath = path.join(installedDir, dir.name, "share", pkg, "usage");
-    if (await fse.pathExists(usagePath)) {
-      return await fse.readFile(usagePath, "utf-8");
+    if (existsSync(usagePath)) {
+      return await fs.readFile(usagePath, "utf-8");
     }
   }
   return undefined;
@@ -78,7 +79,7 @@ function parseUsage(output: string, pkg: string) {
 
 async function updateCMakeLists(dir: string, output: string, pkg: string) {
   const cmakePath = path.join(dir, "CMakeLists.txt");
-  if (!(await fse.pathExists(cmakePath))) {
+  if (!existsSync(cmakePath)) {
     return;
   }
 
@@ -102,7 +103,7 @@ async function updateCMakeLists(dir: string, output: string, pkg: string) {
     return;
   }
 
-  let content = await fse.readFile(cmakePath, "utf-8");
+  let content = await fs.readFile(cmakePath, "utf-8");
 
   // 1. Insert find_package
   if (!content.includes(info.findPkg)) {
@@ -158,7 +159,7 @@ async function updateCMakeLists(dir: string, output: string, pkg: string) {
     }
   }
 
-  await fse.writeFile(cmakePath, content, "utf-8");
+  await fs.writeFile(cmakePath, content, "utf-8");
   Logger.log("CMakeLists.txt updated.");
 }
 

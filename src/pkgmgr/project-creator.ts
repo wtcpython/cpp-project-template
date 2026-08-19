@@ -1,5 +1,6 @@
 import { window, commands, Uri, ExtensionContext, ProgressLocation, Progress, l10n } from "vscode";
-import * as fse from "fs-extra";
+import * as fs from "fs/promises";
+import { existsSync } from "fs";
 import * as path from "path";
 import * as Mustache from "mustache";
 import { Utility } from "../utility";
@@ -61,7 +62,7 @@ export async function createManagedProject(
   const { projectName, targetDir } = projectInfo;
 
   Logger.log(`Creating project "${projectName}" at ${targetDir}`);
-  await fse.ensureDir(targetDir);
+  await fs.mkdir(targetDir, { recursive: true });
 
   try {
     await window.withProgress(
@@ -113,7 +114,7 @@ async function getProjectInfo(
       if (name && !name.match(/^[a-z0-9-]+$/)) {
         return l10n.t("project.invalidName");
       }
-      if (name && (await fse.pathExists(path.join(basePath, name)))) {
+      if (name && existsSync(path.join(basePath, name))) {
         return l10n.t("project.nameExists");
       }
       return "";
@@ -140,7 +141,7 @@ async function generateProjectFiles(
   Logger.log(`Generating project files from template: ${templateName}`);
   progress.report({ message: l10n.t("project.genFiles") });
   const templateDir = path.join(context.extensionPath, "templates", templateName);
-  await fse.copy(templateDir, targetDir, { overwrite: true });
+  await fs.cp(templateDir, targetDir, { recursive: true, force: true });
 
   const cmakeVars = { projectName };
 
@@ -149,10 +150,10 @@ async function generateProjectFiles(
 }
 
 async function renderTemplate(filePath: string, view: any) {
-  if (await fse.pathExists(filePath)) {
-    let content = await fse.readFile(filePath, "utf-8");
+  if (existsSync(filePath)) {
+    let content = await fs.readFile(filePath, "utf-8");
     content = Mustache.render(content, view);
-    await fse.writeFile(filePath, content, "utf-8");
+    await fs.writeFile(filePath, content, "utf-8");
   }
 }
 

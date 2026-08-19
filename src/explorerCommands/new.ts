@@ -1,4 +1,5 @@
-import * as fse from "fs-extra";
+import * as fs from "fs/promises";
+import { existsSync } from "fs";
 import * as path from "path";
 import * as mustache from "mustache";
 import { extensions, Uri, window, workspace, l10n } from "vscode";
@@ -98,9 +99,9 @@ async function newCppFileWithContents(
     const destPath = path.join(folderPath, file.output);
 
     try {
-      const templateContent = await fse.readFile(templatePath, "utf8");
+      const templateContent = await fs.readFile(templatePath, "utf8");
       const rendered = mustache.render(templateContent, view);
-      await fse.writeFile(destPath, rendered);
+      await fs.writeFile(destPath, rendered);
       if (!createdFile) {
         createdFile = destPath;
       }
@@ -117,7 +118,7 @@ async function newCppFileWithContents(
 
 async function getFolderFsPath(uri?: Uri): Promise<string | undefined> {
   if (uri) {
-    const stat = await fse.stat(uri.fsPath);
+    const stat = await fs.stat(uri.fsPath);
     return stat.isDirectory() ? uri.fsPath : path.dirname(uri.fsPath);
   } else {
     const workspaceFolders = workspace.workspaceFolders;
@@ -132,7 +133,7 @@ async function getFolderFsPath(uri?: Uri): Promise<string | undefined> {
 async function checkFileExists(folderPath: string, name: string, type: CppType): Promise<boolean> {
   const files = getFilesToGenerate(type, name);
   for (const file of files) {
-    if (await fse.pathExists(path.join(folderPath, file.output))) {
+    if (existsSync(path.join(folderPath, file.output))) {
       return true;
     }
   }

@@ -1,6 +1,7 @@
 import * as path from "path";
 import * as cp from "child_process";
-import * as fse from "fs-extra";
+import { existsSync } from "fs";
+import * as fs from "fs/promises";
 import * as os from "os";
 import { window, ProgressLocation, l10n } from "vscode";
 import * as Logger from "../../logger";
@@ -12,13 +13,13 @@ function getDefaultPath(): string {
 }
 
 export async function findRoot(): Promise<string | undefined> {
-  if (process.env.VCPKG_ROOT && (await fse.pathExists(process.env.VCPKG_ROOT))) {
+  if (process.env.VCPKG_ROOT && existsSync(process.env.VCPKG_ROOT)) {
     Logger.log(`Found at VCPKG_ROOT: ${process.env.VCPKG_ROOT}`);
     return process.env.VCPKG_ROOT;
   }
 
   const defaultPath = getDefaultPath();
-  if (await fse.pathExists(defaultPath)) {
+  if (existsSync(defaultPath)) {
     Logger.log(`Found at default location: ${defaultPath}`);
     return defaultPath;
   }
@@ -53,7 +54,7 @@ export async function ensureRoot(): Promise<string | undefined> {
         async (progress) => {
           progress.report({ message: l10n.t("vcpkg.cloning") });
           const parentDir = path.dirname(defaultPath);
-          await fse.ensureDir(parentDir);
+          await fs.mkdir(parentDir, { recursive: true });
 
           Logger.log(`Cloning to ${defaultPath}...`);
           await execute(
