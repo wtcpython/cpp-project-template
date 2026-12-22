@@ -19,3 +19,20 @@ jobs:
       - run: npm run compile
       - run: npm run lint
       - run: npm run format:check
+
+  modules:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --omit=dev --ignore-scripts
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install cmake==4.5.1 ninja
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+      - run: npm run test:modules
+        env:
+          CXX: g++-15
