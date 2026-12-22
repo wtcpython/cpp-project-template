@@ -1,5 +1,5 @@
 import { ExtensionContext } from "vscode";
-import * as path from "path";
+import * as path from "node:path";
 import { AbstractProject, ProjectRenderVars } from "./abstract-project";
 
 interface EasyXProjectOptions {
@@ -23,7 +23,7 @@ class EasyXProject extends AbstractProject<EasyXProjectOptions> {
     targetDir: string,
     vars: ProjectRenderVars<EasyXProjectOptions>,
   ): Promise<void> {
-    await this.renderExistingTemplates(targetDir, ["CMakeLists.txt"], vars);
+    await super.renderTemplates(targetDir, vars);
 
     if (vars.mingw) {
       await this.copyTemplateComponent(targetDir, "cmake/mingw-w64.cmake");

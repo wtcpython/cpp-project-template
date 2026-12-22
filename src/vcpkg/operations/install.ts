@@ -21,8 +21,7 @@ export async function installPackage(
       },
       async (progress) => {
         progress.report({ message: l10n.t("vcpkg.runningInstall") });
-        const output = await wrapper.install(projectDir);
-        Logger.log(output);
+        await wrapper.install(projectDir);
       },
     );
 

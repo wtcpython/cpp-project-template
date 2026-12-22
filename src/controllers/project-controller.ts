@@ -16,7 +16,7 @@ import { createWin32Project } from "../win32-project";
 import { createMesonProject } from "../meson-project";
 import { createManagedProject } from "../pkgmgr/project-creator";
 import { integrate, install, upgrade, updateBaseline, searchAndSelect, add } from "../vcpkg";
-import * as path from "path";
+import * as path from "node:path";
 import {
   ProjectType,
   ProjectTypeMetadata,

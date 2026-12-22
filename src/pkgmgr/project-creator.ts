@@ -1,9 +1,8 @@
-import { window, commands, Uri, ExtensionContext, ProgressLocation, Progress, l10n } from "vscode";
-import * as fs from "fs/promises";
-import { existsSync } from "fs";
-import * as path from "path";
-import * as Mustache from "mustache";
-import { Utility } from "../utility";
+import { window, ExtensionContext, ProgressLocation, Progress, l10n } from "vscode";
+import * as fs from "node:fs/promises";
+import * as path from "node:path";
+import { renderTemplateFiles } from "../template-files";
+import { getProjectInfo, openProject } from "../project-dialogs";
 import { TemplateType } from "../project-type";
 import * as Logger from "../logger";
 import { PackageManagerFactory } from "./manager-factory";
@@ -20,7 +19,7 @@ export async function createManagedProject(
   // 1. Select Package Manager
   const managers = PackageManagerFactory.getManagers();
   const managerChoice = await window.showQuickPick(
-    managers.map((m) => m.name),
+    managers.map((manager) => ({ label: manager.name, manager })),
     {
       placeHolder: l10n.t("pkgmgr.select"),
       ignoreFocusOut: true,
@@ -32,19 +31,15 @@ export async function createManagedProject(
     return;
   }
 
-  const packageManager = PackageManagerFactory.getManager(managerChoice)!;
+  const packageManager = managerChoice.manager;
 
   // 2. Get Config
-  let config: any;
-  let dependencies: string[] = [];
-
-  if (packageManager.name === "vcpkg") {
-    config = vcpkgConfigs[type];
-    dependencies = config?.ports || [];
-  } else if (packageManager.name === "conan") {
-    config = conanConfigs[type];
-    dependencies = config?.requires || [];
-  }
+  const config =
+    packageManager.name === "vcpkg"
+      ? vcpkgConfigs[type]
+      : packageManager.name === "conan"
+        ? conanConfigs[type]
+        : undefined;
 
   if (!config) {
     const msg = l10n.t("pkgmgr.noConfig", type, packageManager.name);
@@ -54,7 +49,7 @@ export async function createManagedProject(
   }
 
   // 3. Get Project Info (Name, Location)
-  const projectInfo = await getProjectInfo(type);
+  const projectInfo = await getProjectInfo(type, /^[a-z0-9-]+$/);
   if (!projectInfo) {
     Logger.log("Project information collection cancelled.");
     return;
@@ -76,7 +71,7 @@ export async function createManagedProject(
         await packageManager.init({
           targetDir,
           projectName,
-          dependencies,
+          dependencies: "ports" in config ? config.ports : config.requires,
           progress,
         });
 
@@ -93,44 +88,6 @@ export async function createManagedProject(
   }
 }
 
-async function getProjectInfo(
-  type: TemplateType,
-): Promise<{ projectName: string; targetDir: string } | undefined> {
-  const workspaceFolder = Utility.getDefaultWorkspaceFolder();
-  const location: Uri[] | undefined = await window.showOpenDialog({
-    defaultUri: workspaceFolder && workspaceFolder.uri,
-    canSelectFiles: false,
-    canSelectFolders: true,
-  });
-  if (!location || !location.length) {
-    return undefined;
-  }
-
-  const basePath: string = location[0].fsPath;
-  const projectName: string | undefined = await window.showInputBox({
-    prompt: l10n.t("project.inputName", type),
-    ignoreFocusOut: true,
-    validateInput: async (name: string): Promise<string> => {
-      if (name && !name.match(/^[a-z0-9-]+$/)) {
-        return l10n.t("project.invalidName");
-      }
-      if (name && existsSync(path.join(basePath, name))) {
-        return l10n.t("project.nameExists");
-      }
-      return "";
-    },
-  });
-
-  if (!projectName) {
-    return undefined;
-  }
-
-  return {
-    projectName,
-    targetDir: path.join(basePath, projectName),
-  };
-}
-
 async function generateProjectFiles(
   context: ExtensionContext,
   targetDir: string,
@@ -143,26 +100,5 @@ async function generateProjectFiles(
   const templateDir = path.join(context.extensionPath, "templates", templateName);
   await fs.cp(templateDir, targetDir, { recursive: true, force: true });
 
-  const cmakeVars = { projectName };
-
-  await renderTemplate(path.join(targetDir, "CMakeLists.txt"), cmakeVars);
-  await renderTemplate(path.join(targetDir, "src", "main.cpp"), cmakeVars);
-}
-
-async function renderTemplate(filePath: string, view: any) {
-  if (existsSync(filePath)) {
-    let content = await fs.readFile(filePath, "utf-8");
-    content = Mustache.render(content, view);
-    await fs.writeFile(filePath, content, "utf-8");
-  }
-}
-
-async function openProject(targetDir: string) {
-  const open = await window.showInformationMessage(
-    l10n.t("project.created", targetDir),
-    l10n.t("project.open"),
-  );
-  if (open === l10n.t("project.open")) {
-    commands.executeCommand("vscode.openFolder", Uri.file(targetDir), true);
-  }
+  await renderTemplateFiles(targetDir, ["CMakeLists.txt", "src/main.cpp"], { projectName });
 }

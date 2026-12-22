@@ -19,8 +19,7 @@ export async function updateBaseline(
       },
       async (progress) => {
         progress.report({ message: l10n.t("vcpkg.runningUpdateBase") });
-        const output = await wrapper.updateBaseline(options.projectDir);
-        Logger.log(output);
+        await wrapper.updateBaseline(options.projectDir);
       },
     );
 

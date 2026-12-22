@@ -1,9 +1,9 @@
-import { window, commands, Uri, ExtensionContext, l10n } from "vscode";
-import * as fs from "fs/promises";
-import { existsSync } from "fs";
-import * as path from "path";
+import { window, ExtensionContext, l10n } from "vscode";
+import * as fs from "node:fs/promises";
+import * as path from "node:path";
 import * as Mustache from "mustache";
-import { Utility } from "./utility";
+import { renderTemplateFiles } from "./template-files";
+import { getProjectInfo, openProject } from "./project-dialogs";
 import { BuildTool, getAvailableLanguages, ProjectLanguage } from "./project-config";
 
 export type { BuildTool, ProjectLanguage } from "./project-config";
@@ -39,36 +39,11 @@ export abstract class AbstractProject<TOptions extends object> {
       return;
     }
 
-    const workspaceFolder = Utility.getDefaultWorkspaceFolder();
-    const location: Uri[] | undefined = await window.showOpenDialog({
-      defaultUri: workspaceFolder && workspaceFolder.uri,
-      canSelectFiles: false,
-      canSelectFolders: true,
-      openLabel: l10n.t("project.selectLocation"),
-    });
-
-    if (!location || !location.length) {
+    const projectInfo = await getProjectInfo(this.getProjectTypeLabel(), /^[^*~\\/]+$/);
+    if (!projectInfo) {
       return;
     }
-
-    const basePath: string = location[0].fsPath;
-    const projectName: string | undefined = await window.showInputBox({
-      prompt: l10n.t("project.inputName", this.getProjectTypeLabel()),
-      ignoreFocusOut: true,
-      validateInput: async (name: string): Promise<string> => {
-        if (name && !name.match(/^[^*~\\/]+$/)) {
-          return l10n.t("project.invalidName");
-        }
-        if (name && existsSync(path.join(basePath, name))) {
-          return l10n.t("project.nameExists");
-        }
-        return "";
-      },
-    });
-
-    if (!projectName) {
-      return;
-    }
+    const { projectName, targetDir } = projectInfo;
 
     const options = await this.getProjectOptions();
     if (options === undefined) {
@@ -76,7 +51,6 @@ export abstract class AbstractProject<TOptions extends object> {
     }
 
     const templateDir = this.getTemplateDir(options);
-    const targetDir = path.join(basePath, projectName);
     const renderVars: ProjectRenderVars<TOptions> = { ...options, projectName };
 
     try {
@@ -87,13 +61,7 @@ export abstract class AbstractProject<TOptions extends object> {
 
       await this.renderTemplates(targetDir, renderVars);
 
-      const open = await window.showInformationMessage(
-        l10n.t("project.created", targetDir),
-        l10n.t("project.open"),
-      );
-      if (open === l10n.t("project.open")) {
-        commands.executeCommand("vscode.openFolder", Uri.file(targetDir), true);
-      }
+      await openProject(targetDir);
     } catch (error: unknown) {
       const message =
         error instanceof Error ? error.message : l10n.t("project.createFailed", String(error));
@@ -193,21 +161,6 @@ export abstract class AbstractProject<TOptions extends object> {
     };
   }
 
-  protected async renderExistingTemplates(
-    targetDir: string,
-    relativePaths: string[],
-    vars: object,
-  ): Promise<void> {
-    for (const relativePath of relativePaths) {
-      const fullPath = path.join(targetDir, ...relativePath.split("/"));
-      if (existsSync(fullPath)) {
-        let content = await fs.readFile(fullPath, "utf-8");
-        content = Mustache.render(content, vars);
-        await fs.writeFile(fullPath, content, "utf-8");
-      }
-    }
-  }
-
   protected async copyTemplateComponent(
     targetDir: string,
     relativePath: string,
@@ -270,7 +223,6 @@ export abstract class AbstractProject<TOptions extends object> {
     targetDir: string,
     vars: ProjectRenderVars<TOptions>,
   ): Promise<void> {
-    // Default implementation renders CMakeLists.txt if it exists
-    await this.renderExistingTemplates(targetDir, ["CMakeLists.txt"], vars);
+    await renderTemplateFiles(targetDir, ["CMakeLists.txt"], vars);
   }
 }

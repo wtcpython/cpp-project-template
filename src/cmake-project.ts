@@ -1,5 +1,5 @@
 import { ExtensionContext, window, l10n } from "vscode";
-import * as path from "path";
+import * as path from "node:path";
 import { AbstractProject, ProjectRenderVars, StandardProjectOptions } from "./abstract-project";
 import {
   getAvailableTestFrameworks,
@@ -115,10 +115,7 @@ class CMakeProject extends AbstractProject<CMakeProjectOptions> {
     vars: ProjectRenderVars<CMakeProjectOptions>,
   ): Promise<void> {
     if (vars.enableModules) {
-      await this.renderExistingTemplates(targetDir, ["CMakeLists.txt"], {
-        ...vars,
-        cppVersion: vars.standardVersion,
-      });
+      await super.renderTemplates(targetDir, { ...vars, cppVersion: vars.standardVersion } as typeof vars);
       return;
     }
 

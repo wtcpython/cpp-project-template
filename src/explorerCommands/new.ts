@@ -1,6 +1,6 @@
-import * as fs from "fs/promises";
-import { existsSync } from "fs";
-import * as path from "path";
+import * as fs from "node:fs/promises";
+import { existsSync } from "node:fs";
+import * as path from "node:path";
 import * as mustache from "mustache";
 import { extensions, Uri, window, workspace, l10n } from "vscode";
 import { checkCppQualifiedName } from "./utility";

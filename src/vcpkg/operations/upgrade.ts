@@ -25,8 +25,7 @@ export async function upgradePackage(
       },
       async (progress) => {
         progress.report({ message: l10n.t("vcpkg.runningUpdateBase") });
-        const output = await wrapper.updateBaseline(projectDir);
-        Logger.log(output);
+        await wrapper.updateBaseline(projectDir);
       },
     );
   } catch (err: any) {
@@ -45,8 +44,7 @@ export async function upgradePackage(
       },
       async (progress) => {
         progress.report({ message: l10n.t("vcpkg.runningInstall") });
-        const output = await wrapper.install(projectDir);
-        Logger.log(output);
+        await wrapper.install(projectDir);
       },
     );
 

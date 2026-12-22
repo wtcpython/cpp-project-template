@@ -28,9 +28,10 @@ export async function integratePackage(
     throw new Error(msg);
   }
 
-  const toolchainValue = "${env:VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake";
+  const root = process.env.VCPKG_ROOT === wrapper.root ? "${env:VCPKG_ROOT}" : wrapper.root;
+  const toolchainValue = `${root}/scripts/buildsystems/vcpkg.cmake`;
   const config = workspace.getConfiguration("cmake", workspaceFolder.uri);
-  let configureSettings = config.get<any>("configureSettings") || {};
+  const configureSettings = config.get<Record<string, unknown>>("configureSettings", {});
 
   if (configureSettings["CMAKE_TOOLCHAIN_FILE"] === toolchainValue) {
     const msg = l10n.t("vcpkg.alreadyIntegrated");

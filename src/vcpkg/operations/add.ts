@@ -1,7 +1,7 @@
 import { window, ProgressLocation, l10n } from "vscode";
-import * as fs from "fs/promises";
-import { existsSync } from "fs";
-import * as path from "path";
+import * as fs from "node:fs/promises";
+import { existsSync } from "node:fs";
+import * as path from "node:path";
 import * as Logger from "../../logger";
 import { Wrapper } from "../core/wrapper";
 import { AddPackageOptions } from "../type";

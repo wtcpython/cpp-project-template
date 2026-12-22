@@ -5,12 +5,16 @@ import { l10n } from "vscode";
 export class VcpkgPackageManager implements IPackageManager {
   name = "vcpkg";
 
-  async init(options: InitOptions): Promise<void> {
+  private async getWrapper(): Promise<Wrapper> {
     const root = await ensureRoot();
     if (!root) {
       throw new Error("vcpkg root not found");
     }
-    const wrapper = new Wrapper(root);
+    return new Wrapper(root);
+  }
+
+  async init(options: InitOptions): Promise<void> {
+    const wrapper = await this.getWrapper();
 
     options.progress.report({ message: l10n.t("vcpkg.new") });
     await wrapper.newProject(options.projectName, options.targetDir, true);
@@ -22,20 +26,12 @@ export class VcpkgPackageManager implements IPackageManager {
   }
 
   async install(projectDir: string): Promise<void> {
-    const root = await ensureRoot();
-    if (!root) {
-      throw new Error("vcpkg root not found");
-    }
-    const wrapper = new Wrapper(root);
+    const wrapper = await this.getWrapper();
     await wrapper.install(projectDir);
   }
 
   async add(projectDir: string, packageName: string): Promise<void> {
-    const root = await ensureRoot();
-    if (!root) {
-      throw new Error("vcpkg root not found");
-    }
-    const wrapper = new Wrapper(root);
+    const wrapper = await this.getWrapper();
     await wrapper.addPort(packageName, projectDir);
   }
 }

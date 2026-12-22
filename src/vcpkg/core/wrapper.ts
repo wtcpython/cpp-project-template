@@ -1,33 +1,19 @@
-import * as path from "path";
+import * as path from "node:path";
 import * as Logger from "../../logger";
 import { Package } from "../type";
-import { ensureRoot, execute } from "./setup";
+import { execute } from "../../pkgmgr/execute";
 
-export { ensureRoot };
+export { ensureRoot } from "./setup";
 
 export class Wrapper {
   private readonly executable: string;
-  readonly root: string;
 
-  constructor(root?: string) {
-    if (root) {
-      this.root = root;
-    } else {
-      this.root = "";
-    }
-    if (this.root) {
-      this.executable =
-        process.platform === "win32"
-          ? path.join(this.root, "vcpkg.exe")
-          : path.join(this.root, "vcpkg");
-    } else {
-      this.executable = "";
-    }
+  constructor(readonly root: string) {
+    this.executable = path.join(root, process.platform === "win32" ? "vcpkg.exe" : "vcpkg");
   }
 
-  private async exec(args: string[], cwd: string): Promise<string> {
-    const cmd = `"${this.executable}" ${args.join(" ")}`;
-    return execute(cmd, cwd);
+  private exec(args: string[], cwd: string): Promise<string> {
+    return execute(this.executable, args, cwd);
   }
 
   async search(keyword: string, cwd: string): Promise<Package[]> {
@@ -76,9 +62,5 @@ export class Wrapper {
       args.push("--application");
     }
     return this.exec(args, cwd);
-  }
-
-  updateSelf() {
-    return this.exec(["update"], this.root);
   }
 }

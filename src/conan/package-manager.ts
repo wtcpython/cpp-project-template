@@ -1,9 +1,9 @@
 import { InitOptions, IPackageManager } from "../pkgmgr/interface";
-import * as fs from "fs/promises";
-import { existsSync } from "fs";
-import * as path from "path";
+import * as fs from "node:fs/promises";
+import { existsSync } from "node:fs";
+import * as path from "node:path";
 import { l10n } from "vscode";
-import { execute } from "./core/setup";
+import { execute } from "../pkgmgr/execute";
 
 export class ConanPackageManager implements IPackageManager {
   name = "conan";
@@ -26,16 +26,10 @@ export class ConanPackageManager implements IPackageManager {
   }
 
   async install(projectDir: string): Promise<void> {
-    // Run conan install . --build=missing
-    await execute("conan install . --build=missing", projectDir);
+    await execute("conan", ["install", ".", "--build=missing"], projectDir);
   }
 
   async add(projectDir: string, packageName: string): Promise<void> {
-    // Parsing and editing conanfile.txt is harder than JSON.
-    // For now, simple append if [requires] exists, or use conan command if available.
-    // But since we are focusing on Init for now, I'll leave this simple or throw not implemented.
-    // Or better, read, append, write.
-
     const conanfilePath = path.join(projectDir, "conanfile.txt");
     if (existsSync(conanfilePath)) {
       let content = await fs.readFile(conanfilePath, "utf-8");

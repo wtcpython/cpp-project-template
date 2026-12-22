@@ -1,10 +1,10 @@
-import * as path from "path";
-import * as cp from "child_process";
-import { existsSync } from "fs";
-import * as fs from "fs/promises";
-import * as os from "os";
+import * as path from "node:path";
+import { existsSync } from "node:fs";
+import * as fs from "node:fs/promises";
+import * as os from "node:os";
 import { window, ProgressLocation, l10n } from "vscode";
 import * as Logger from "../../logger";
+import { execute } from "../../pkgmgr/execute";
 
 function getDefaultPath(): string {
   const defaultWin = "C:\\vcpkg";
@@ -58,15 +58,18 @@ export async function ensureRoot(): Promise<string | undefined> {
 
           Logger.log(`Cloning to ${defaultPath}...`);
           await execute(
-            `git clone https://github.com/microsoft/vcpkg.git ${path.basename(defaultPath)}`,
+            "git",
+            ["clone", "https://github.com/microsoft/vcpkg.git", path.basename(defaultPath)],
             parentDir,
           );
 
           progress.report({ message: l10n.t("vcpkg.bootstrapping") });
-          const bootstrapScript =
-            process.platform === "win32" ? "bootstrap-vcpkg.bat" : "./bootstrap-vcpkg.sh";
           Logger.log("Bootstrapping...");
-          await execute(bootstrapScript, defaultPath);
+          if (process.platform === "win32") {
+            await execute("cmd.exe", ["/d", "/c", "bootstrap-vcpkg.bat"], defaultPath);
+          } else {
+            await execute("./bootstrap-vcpkg.sh", [], defaultPath);
+          }
         },
       );
       Logger.log("Installed successfully.");
@@ -92,8 +95,7 @@ export async function updateSelf(root: string): Promise<void> {
       },
       async (progress) => {
         progress.report({ message: "Updating vcpkg..." });
-        const output = await execute("git pull", root);
-        Logger.log(output);
+        await execute("git", ["pull"], root);
       },
     );
     Logger.log("vcpkg updated successfully.");
@@ -101,23 +103,4 @@ export async function updateSelf(root: string): Promise<void> {
     Logger.log(`Failed to update vcpkg: ${err.message}`);
     window.showWarningMessage(l10n.t("vcpkg.updateSelfFailed", err.message));
   }
-}
-
-export async function execute(cmd: string, cwd: string): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const process = cp.exec(cmd, { cwd }, (err, stdout) => {
-      if (err) {
-        reject(err);
-      } else {
-        resolve(stdout);
-      }
-    });
-
-    process.stdout?.on("data", (data) => {
-      Logger.log(data.toString().trim());
-    });
-    process.stderr?.on("data", (data) => {
-      Logger.log(`${data.toString().trim()}`);
-    });
-  });
 }
