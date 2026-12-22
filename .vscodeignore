@@ -1,6 +1,12 @@
+.github/**
+.oxfmtrc.json
+.oxlintrc.json
+commitlint.config.mjs
+lefthook.yml
 .vscode/**
 .vscode-test/**
 src/**
+test/**
 .gitignore
 .yarnrc
 vsc-extension-quickstart.md

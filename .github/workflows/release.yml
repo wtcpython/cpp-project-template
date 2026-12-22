@@ -23,7 +23,7 @@ jobs:
       - run: npm run compile
 
       - name: Package extension
-        run: npx @vscode/vsce package
+        run: npx @vscode/vsce@latest package
 
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v3
