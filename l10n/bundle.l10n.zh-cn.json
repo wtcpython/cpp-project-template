@@ -28,7 +28,7 @@
   "cmake.selectTarget": "选择项目目标类型",
   "cmake.executable": "可执行程序",
   "cmake.library": "库",
-  "cmake.enableModulesYes": "启用 C++ 模块（import std）",
+  "cmake.enableModulesYes": "启用 C++ 模块（import std，CMake 4.5+，Ninja）",
   "cmake.enableModulesNo": "不启用模块",
   "cmake.enableModulesQuestion": "是否启用 C++ 模块支持？",
   "cmake.testFrameworkNone": "不使用测试框架",

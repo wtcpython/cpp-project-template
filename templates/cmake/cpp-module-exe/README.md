@@ -1,19 +1,37 @@
 # `import std` compatibility
 
-`import std` support is still experimental across CMake, compilers, standard libraries, generators, and operating systems. A compiler version accepted by CMake does not guarantee that its packaged standard-library module is usable.
+Use CMake 4.5 or later with Ninja 1.11 or later. Both Ninja and Ninja Multi-Config support `import std`. The sample uses `std::println`, so select C++23 or C++26.
 
-The following packaged combinations were tested. All native passes were configured, built, linked, and run. “Rejected” means the template stopped during CMake configuration with a targeted diagnostic; “Failed” means the underlying toolchain could not build its standard-library module.
+## Verified on macOS 27.3.1 (Apple Silicon)
 
-| Platform                     | Compiler and standard library                                       | CMake and generator                    | Standard     | Result            | Notes                                                                                                                                                                                                                |
-| ---------------------------- | ------------------------------------------------------------------- | -------------------------------------- | ------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| macOS 26.6                   | AppleClang 21.0.0 with Apple libc++                                 | CMake 4.4.1, Ninja 1.13.2              | C++23, C++26 | Rejected          | [Apple C++ language support](https://developer.apple.com/xcode/cpp/)                                                                                                                                                 |
-| macOS 26.6                   | Homebrew LLVM 22.1.8 with Homebrew libc++                           | CMake 4.4.1, Ninja 1.13.2              | C++23, C++26 | Passed            |                                                                                                                                                                                                                      |
-| macOS 26.6                   | Homebrew LLVM 22.1.8 with Homebrew libc++                           | CMake 4.4.1, Ninja Multi-Config 1.13.2 | C++23, C++26 | Passed            |                                                                                                                                                                                                                      |
-| macOS 26.6                   | Homebrew GCC 16.1.0 with libstdc++                                  | CMake 4.4.1, Ninja 1.13.2              | C++23, C++26 | Rejected / Failed | [GCC PR116827](https://gcc.gnu.org/bugzilla/show_bug.cgi?id=116827), [libstdc++ module fallback](https://gnu.googlesource.com/gcc/%2B/trunk/libstdc%2B%2B-v3/src/c%2B%2B23/Makefile.am?autodive=0%2F%2F%2F%2F%2F%2F) |
-| macOS 26.6 to Windows x86-64 | Homebrew MinGW-w64 14.0.0_1, GCC 16.1.0 with POSIX-thread libstdc++ | CMake 4.4.1, Ninja 1.13.2              | C++23, C++26 | Build passed      |                                                                                                                                                                                                                      |
-| Ubuntu 26.04                 | Ubuntu GCC 15.2.0 with libstdc++ 15                                 | CMake 4.2.3, Ninja 1.13.2              | C++23, C++26 | Passed            |                                                                                                                                                                                                                      |
-| Ubuntu 26.04                 | Ubuntu Clang 18.1.8 with libstdc++ 15                               | CMake 4.2.3, Ninja 1.13.2              | C++23, C++26 | Failed            | [LLVM PR89446](https://github.com/llvm/llvm-project/pull/89446)                                                                                                                                                      |
-| Ubuntu 26.04                 | Ubuntu Clang 21.1.8 with libstdc++ 15                               | CMake 4.2.3, Ninja 1.13.2              | C++23, C++26 | Passed            |                                                                                                                                                                                                                      |
-| Ubuntu 26.04                 | Ubuntu Clang 22.1.2 with libstdc++ 15                               | CMake 4.2.3, Ninja 1.13.2              | C++23, C++26 | Passed            |                                                                                                                                                                                                                      |
+Each row covers C++23 and C++26 with CMake 4.5.2 and Ninja 1.13.2. Native builds were run and checked for the expected greeting. The Windows cross-builds were checked for x86-64 PE output only.
 
-Only combinations listed above have been verified. Other platforms and toolchains should be treated as unverified until they have been built and run in their actual packaged environment.
+| Compiler and standard library                          | Generator          | Result                         |
+| ------------------------------------------------------ | ------------------ | ------------------------------ |
+| AppleClang 21.0.0, Apple libc++                        | Ninja              | Rejected at configure time     |
+| Homebrew LLVM 23.1.8, libc++                           | Ninja              | Passed                         |
+| Homebrew LLVM 23.1.8, libc++                           | Ninja Multi-Config | Passed (Debug)                 |
+| Homebrew GCC 16.2.0, libstdc++                         | Ninja              | Passed                         |
+| Homebrew MinGW-w64 14.0.0_3, GCC 16.2.0, POSIX threads | Ninja              | Cross-built for Windows x86-64 |
+
+The template rejects AppleClang before building. See [Apple’s C++ support table](https://developer.apple.com/xcode/cpp/) and [CMake’s supported toolchains for `import std`](https://cmake.org/cmake/help/v4.5/manual/cmake-cxxmodules.7.html#import-std-support).
+
+To select Homebrew LLVM on macOS, configure a fresh build directory with the compiler set before the first configure step.
+
+```sh
+CXX="$(brew --prefix llvm)/bin/clang++" cmake -S . -B build -G Ninja
+cmake --build build
+# Run the executable named after your project in build/.
+```
+
+## Other toolchains
+
+[CMake's compiler requirements](https://cmake.org/cmake/help/v4.5/manual/cmake-cxxmodules.7.html#import-std-support) describe the following candidates. These combinations have not been verified locally with this template.
+
+| Platform     | Compiler            | Notes                                                                                                                        |
+| ------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Ubuntu 26.04 | GCC 15+             | CI targets GCC 15 with libstdc++.                                                                                            |
+| Ubuntu 26.04 | Clang 19.1+         | Install the matching clang-scan-deps and libc++ or libstdc++ module sources.                                                 |
+| Windows      | MSVC toolset 14.36+ | Run Ninja from a Visual Studio developer shell. Visual Studio generators cannot build the imported standard library modules. |
+
+If CMake cannot find the module metadata, pass `-DCMAKE_CXX_STDLIB_MODULES_JSON=/absolute/path/to/modules.json` when configuring a fresh build directory. Use the metadata supplied by the selected standard library.

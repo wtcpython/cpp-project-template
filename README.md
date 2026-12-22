@@ -19,7 +19,7 @@ For regular C++ projects, you can optionally add GoogleTest, Catch2, or doctest 
 
 ![create cmake project](https://raw.githubusercontent.com/wtcpython/cpp-project-template/main/images/create-cmake-project.png)
 
-For C++23 and later, you may choose to enable the modern module feature, which uses `import std;` in place of `#include <iostream>`. At this stage, `import std` remains experimental and has complex toolchain constraints; see the [tested compatibility matrix](templates/cmake/cpp-module-exe/README.md).
+C++23 and C++26 executables can use `import std;`. This option requires CMake 4.5+, Ninja 1.11+ and a standard library with module metadata. See the [tested compatibility matrix](templates/cmake/cpp-module-exe/README.md).
 
 ### Flexible choice of C/C++ language standards
 
@@ -61,7 +61,7 @@ This extension will show a list of the current available vcpkg ports, you can se
 
 ## Requirements
 
-- VS Code (version 1.92.0+)
+- VS Code (version 1.123.0+)
 - [C/C++](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools)
 - [CMake Tools](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cmake-tools)
 - MinGW-w64 on `PATH` when creating EasyX projects, or Win32 projects from a non-Windows host

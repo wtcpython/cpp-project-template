@@ -115,7 +115,7 @@ class CMakeProject extends AbstractProject<CMakeProjectOptions> {
     vars: ProjectRenderVars<CMakeProjectOptions>,
   ): Promise<void> {
     if (vars.enableModules) {
-      await super.renderTemplates(targetDir, { ...vars, cppVersion: vars.standardVersion } as typeof vars);
+      await super.renderTemplates(targetDir, vars);
       return;
     }
 
