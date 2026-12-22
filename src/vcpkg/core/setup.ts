@@ -94,7 +94,7 @@ export async function updateSelf(root: string): Promise<void> {
         cancellable: false,
       },
       async (progress) => {
-        progress.report({ message: "Updating vcpkg..." });
+        progress.report({ message: l10n.t("vcpkg.updatingSelf") });
         await execute("git", ["pull"], root);
       },
     );

@@ -8,7 +8,7 @@ export class VcpkgPackageManager implements IPackageManager {
   private async getWrapper(): Promise<Wrapper> {
     const root = await ensureRoot();
     if (!root) {
-      throw new Error("vcpkg root not found");
+      throw new Error(l10n.t("vcpkg root not found"));
     }
     return new Wrapper(root);
   }

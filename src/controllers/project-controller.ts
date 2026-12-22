@@ -123,7 +123,7 @@ export class ProjectController implements Disposable {
       }
 
       return {
-        label: type.displayName,
+        label: l10n.t("{0} Project", type.metadata.type),
         description: type.description,
         detail: type.metadata.extensionName
           ? l10n.t("controller.providedBy", type.metadata.extensionName)
@@ -141,7 +141,7 @@ export class ProjectController implements Disposable {
       return;
     }
 
-    if (!(await this.ensureExtension(choice.label, choice.metadata))) {
+    if (!(await this.ensureExtension(choice.metadata.type, choice.metadata))) {
       return;
     }
 
@@ -232,7 +232,6 @@ export class ProjectController implements Disposable {
 
 const projectTypes: ProjectType[] = [
   {
-    displayName: "CMake Project",
     detail: "Create a basic CMake-based project",
     metadata: {
       type: TemplateType.CMake,
@@ -241,7 +240,6 @@ const projectTypes: ProjectType[] = [
     },
   },
   {
-    displayName: "Makefile Project",
     detail: "Create a basic Makefile-based project",
     metadata: {
       type: TemplateType.Makefile,
@@ -250,7 +248,6 @@ const projectTypes: ProjectType[] = [
     },
   },
   {
-    displayName: process.platform === "win32" ? "Win32 Project" : "MinGW Project",
     detail:
       process.platform === "win32"
         ? "Create a Win32 GUI project"
@@ -262,7 +259,6 @@ const projectTypes: ProjectType[] = [
     },
   },
   {
-    displayName: "EasyX Project",
     detail: "Create an EasyX project",
     metadata: {
       type: TemplateType.EasyX,
@@ -271,7 +267,6 @@ const projectTypes: ProjectType[] = [
     },
   },
   {
-    displayName: "SDL Project",
     detail: "Create an SDL2 project",
     metadata: {
       type: TemplateType.SDL,
@@ -280,7 +275,6 @@ const projectTypes: ProjectType[] = [
     },
   },
   {
-    displayName: "SDL3 Project",
     detail: "Create an SDL3 project",
     metadata: {
       type: TemplateType.SDL3,
@@ -289,7 +283,6 @@ const projectTypes: ProjectType[] = [
     },
   },
   {
-    displayName: "OpenGL Project",
     detail: "Create an OpenGL project",
     metadata: {
       type: TemplateType.OpenGL,
@@ -298,7 +291,6 @@ const projectTypes: ProjectType[] = [
     },
   },
   {
-    displayName: "Meson Project",
     metadata: {
       type: TemplateType.Meson,
       extensionId: "",
@@ -306,7 +298,6 @@ const projectTypes: ProjectType[] = [
     },
   },
   {
-    displayName: "Qt Project",
     metadata: {
       type: TemplateType.Qt,
       extensionId: "theqtcompany.qt-core",

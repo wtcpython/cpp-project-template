@@ -37,8 +37,9 @@ export async function newCppFileWithSpecificType(cppType: CppType, uri?: Uri): P
 }
 
 async function newCppFile(folderPath: string, cppType: CppType) {
+  const label = l10n.t(cppType.label);
   const name: string | undefined = await window.showInputBox({
-    placeHolder: l10n.t("new.inputName", cppType.label.toLowerCase()),
+    placeHolder: l10n.t("new.inputName", label),
     ignoreFocusOut: true,
     validateInput: async (value: string): Promise<string> => {
       const checkMessage = checkCppQualifiedName(value);
@@ -47,7 +48,7 @@ async function newCppFile(folderPath: string, cppType: CppType) {
       }
 
       if (await checkFileExists(folderPath, value, cppType)) {
-        return l10n.t("new.exists", cppType.label);
+        return l10n.t("new.exists", label);
       }
 
       return "";

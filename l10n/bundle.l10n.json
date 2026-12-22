@@ -34,6 +34,15 @@
   "cmake.testFrameworkNone": "No test framework",
   "cmake.selectTestFramework": "Select a test framework (optional)",
 
+  "Class": "Class",
+  "Interface": "Interface",
+  "Enum": "Enum",
+  "Header": "Header",
+  "Source": "Source",
+  "C Header": "C Header",
+  "C Source": "C Source",
+  "Name cannot be empty": "Name cannot be empty",
+  "Invalid name": "Invalid name",
   "new.inputName": "Input the {0} name",
   "new.inputBaseClass": "Input the base class (leave empty for none)",
   "new.exists": "{0} already exists.",
@@ -41,6 +50,7 @@
   "new.createError": "Error creating file {0}: {1}",
   "new.noWorkspace": "No workspace or folder selected.",
 
+  "{0} Project": "{0} Project",
   "controller.selectType": "Select the project type",
   "controller.selected": "You selected: {0}",
   "controller.installReq": "{0} is required to create {1} projects. Please re-run the creation command after the extension is installed.",
@@ -57,6 +67,8 @@
   "vcpkg.addDep": "Adding dependencies...",
   "vcpkg.gen": "Generating project files...",
 
+  "vcpkg not found": "vcpkg not found",
+  "vcpkg root not found": "vcpkg root not found",
   "vcpkg.notFound": "vcpkg is not found. Do you want to install it?",
   "vcpkg.install": "Install",
   "vcpkg.cancel": "Cancel",

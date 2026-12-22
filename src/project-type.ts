@@ -1,7 +1,6 @@
 import { QuickPickItem } from "vscode";
 
 export interface ProjectType {
-  displayName: string;
   description?: string;
   detail?: string;
   metadata: ProjectTypeMetadata;

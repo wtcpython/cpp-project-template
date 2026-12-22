@@ -1,0 +1,20 @@
+{
+  "contributes.commands.cpp.project.create.from.fileexplorer.welcome": "建立 C++ 專案…",
+  "contributes.commands.cpp.project.createClass": "類別…",
+  "contributes.commands.cpp.project.createInterface": "介面…",
+  "contributes.commands.cpp.project.createEnum": "列舉型別…",
+  "contributes.commands.cpp.project.createHeader": "標頭檔…",
+  "contributes.commands.cpp.project.createSource": "原始程式檔…",
+  "contributes.commands.cpp.project.createCHeader": "C 標頭檔…",
+  "contributes.commands.cpp.project.createQt": "Qt…",
+  "contributes.commands.cpp.project.createCSource": "C 原始程式檔…",
+  "contributes.commands.cpp.project.integrateVcpkgToolchain": "自動整合 vcpkg 工具鏈",
+  "contributes.commands.cpp.project.upgradeDependencies": "升級所有相依套件",
+  "contributes.commands.cpp.project.updateBaseline": "更新基準版本",
+  "contributes.commands.cpp.project.refreshDependencies": "重新整理相依套件",
+  "contributes.commands.cpp.project.addDependency": "新增相依套件",
+  "contributes.submenus.cppProject.newCppFile": "新增 C++ 檔案",
+  "contributes.submenus.cppProject.newCFile": "新增 C 檔案",
+  "contributes.submenus.cppProject.newQtFile": "新增 Qt 檔案",
+  "viewsWelcome.explorer.contents": "您也可以在這裡建立 C++ 專案。\n[建立 C++ 專案](command:_cpp.project.create.from.fileexplorer.welcome)"
+}

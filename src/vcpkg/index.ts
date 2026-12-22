@@ -1,3 +1,4 @@
+import { l10n } from "vscode";
 import { Wrapper, ensureRoot } from "./core/wrapper";
 import { addPackage } from "./operations/add";
 import { installPackage } from "./operations/install";
@@ -22,7 +23,7 @@ class PackageManager {
     if (!this.wrapper) {
       const root = await ensureRoot();
       if (!root) {
-        throw new Error("vcpkg not found");
+        throw new Error(l10n.t("vcpkg not found"));
       }
       this.wrapper = new Wrapper(root);
     }
